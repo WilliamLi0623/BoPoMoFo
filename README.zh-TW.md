@@ -59,6 +59,8 @@ Linux CI 在 Xvfb 中執行相同的整合測試：
 xvfb-run -a flutter test integration_test/offline_learning_test.dart -d linux
 ```
 
+CI 也會在 macOS 和 Windows 託管執行器上執行相同的整合測試（`-d macos`、`-d windows`）。
+
 在儲存庫根目錄執行工作區驗證指令碼：
 
 ```text

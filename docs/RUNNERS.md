@@ -2,9 +2,15 @@
 
 The repository runs Linux and Android CI on a self-hosted Linux runner
 (`bopomofo-linux`), and Windows builds on a self-hosted Windows runner
-(`bopomofo-windows`). `windows-latest`/`macos-latest` hosted jobs are blocked
-by the account's GitHub Actions spending limit; fix Billing & plans to use
-them again.
+(`bopomofo-windows`). The self-hosted Windows runner dates from when the
+repository was private and `windows-latest`/`macos-latest` hosted jobs were
+blocked by the account's GitHub Actions spending limit.
+
+The repository is public now, and standard hosted runners are free for
+public repositories. The macOS and iOS builds and the macOS and Windows
+integration tests in `platform-builds.yml` run on `macos-latest` and
+`windows-latest`. The integration tests launch the app, so they stay on
+hosted runners and no window opens on the self-hosted machines.
 
 ## Linux runner (`bopomofo-linux`)
 

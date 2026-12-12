@@ -163,3 +163,39 @@ jobs:
       - name: Build ${{ matrix.target }}
         working-directory: app/bopomofo
         run: ${{ matrix.command }}
+
+  # The offline and multi-device scenarios that the quality job runs on Linux,
+  # repeated on the other desktop targets. The repository is public, so
+  # standard hosted runners are free; running here also keeps the test app's
+  # window off the self-hosted machines.
+  desktop-integration:
+    needs: quality
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            device: macos
+          - os: windows-latest
+            device: windows
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Resolve workspace
+        run: dart pub get
+      - name: Resolve app
+        working-directory: app/bopomofo
+        run: flutter pub get
+      - name: Offline integration test
+        working-directory: app/bopomofo
+        timeout-minutes: 15
+        run: flutter test integration_test/offline_learning_test.dart -d ${{ matrix.device }}
+      - name: Multi-device integration test
+        working-directory: app/bopomofo
+        timeout-minutes: 10
+        run: flutter test integration_test/multi_device_merge_test.dart -d ${{ matrix.device }}

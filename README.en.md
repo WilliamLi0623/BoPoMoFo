@@ -59,6 +59,8 @@ Linux CI runs the same integration test in Xvfb:
 xvfb-run -a flutter test integration_test/offline_learning_test.dart -d linux
 ```
 
+CI also runs the same integration test on hosted macOS and Windows runners (`-d macos`, `-d windows`).
+
 From the repository root, run the workspace verification script:
 
 ```text
