@@ -182,6 +182,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      # Hosted Windows image 20261207 ships Git Bash without unzip, which
+      # flutter-action needs to unpack the SDK on a cache miss.
+      - name: Install unzip when the image has none
+        if: runner.os == 'Windows'
+        shell: bash
+        run: command -v unzip || choco install unzip --no-progress -y
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
