@@ -9,7 +9,7 @@ import 'test_support.dart';
 void main() {
   Future<AppDependencies> dependencies() => createTestDependencies();
 
-  testWidgets('onboarding offers the three learning paths', (tester) async {
+  testWidgets('onboarding offers the four learning paths', (tester) async {
     await tester.pumpWidget(
       BopomofoApp(
           dependencies: await dependencies(),
@@ -22,6 +22,17 @@ void main() {
     expect(find.text('Start with Pinyin'), findsOneWidget);
     expect(find.text('Start with sounds'), findsOneWidget);
     expect(find.text('I am new to Chinese'), findsOneWidget);
+    expect(find.text('Learn the tone marks'), findsOneWidget);
+    // The fourth path moves the storage note below the default test viewport.
+    await tester.scrollUntilVisible(
+      find.text('Progress is saved locally.'),
+      200,
+      scrollable: find
+          .ancestor(
+              of: find.text('Start with Pinyin'),
+              matching: find.byType(Scrollable))
+          .first,
+    );
     expect(find.text('Progress is saved locally.'), findsOneWidget);
   });
 

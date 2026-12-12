@@ -168,5 +168,17 @@
   "quizPlayingAudio": "正在播放题目音频",
   "quizAudioPlaybackFailed": "无法播放音频，请重试。",
   "quizTypeSymbolWithKey": "使用按键 {key} 输入符号 {symbol}",
-  "@quizTypeSymbolWithKey": {"placeholders":{"symbol":{"type":"String"},"key":{"type":"String"}}}
+  "@quizTypeSymbolWithKey": {"placeholders":{"symbol":{"type":"String"},"key":{"type":"String"}}},
+  "pathTones": "学习声调符号",
+  "lessonPathTones": "注音把声调标在音节后面：一声不标，二、三、四声分别是 ˊ、ˇ、ˋ。键盘上一声按空格键，其余依次是 6、3、4。",
+  "lessonPracticeTones": "练习声调符号",
+  "lessonTonePlacementDescription": "拼音把调号标在音节里的元音上，注音一律标在整个音节后面。",
+  "lessonToneNeutralDescription": "轻声正好相反：拼音不标调号，注音则在音节前面加一点（˙），键盘按 7。",
+  "lessonToneSingleSymbolDescription": "只有一个注音符号的音节，调号同样紧跟在符号后面。",
+  "quizPromptToneZhuyin": "哪一个注音拼写对应 {pinyin}？",
+  "@quizPromptToneZhuyin": {"placeholders": {"pinyin": {"type": "String"}}},
+  "quizPromptTonePinyin": "哪一个拼音对应 {zhuyin}？",
+  "@quizPromptTonePinyin": {"placeholders": {"zhuyin": {"type": "String"}}},
+  "quizPromptToneKey": "哪一个按键可以输入调号 {mark}？",
+  "@quizPromptToneKey": {"placeholders": {"mark": {"type": "String"}}}
 }

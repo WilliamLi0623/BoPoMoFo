@@ -4,12 +4,13 @@ import 'package:phonology/phonology.dart' as phonology;
 
 import '../review/audio_asset_manifest.dart';
 import '../review/starter_question_bank.dart';
+import '../review/tone_question_bank.dart';
 
-enum LearningPath { pinyin, sounds, beginner }
+enum LearningPath { pinyin, sounds, beginner, tones }
 
 class LearningLesson {
   const LearningLesson(this.path, this.number, this.examples,
-      {this.finalFocus = false});
+      {this.finalFocus = false, this.tones = const []});
 
   final LearningPath path;
   final int number;
@@ -18,6 +19,9 @@ class LearningLesson {
   /// Beginner lessons contrast either the initial or the final symbol of
   /// each example syllable.
   final bool finalFocus;
+
+  /// Tone lessons contrast these tones on each example syllable.
+  final List<int> tones;
 
   // The first lesson uses the key shipped before the course had a lesson list.
   String get scope => number == 1 ? path.name : '${path.name}.lesson-$number';
@@ -62,6 +66,12 @@ List<LearningLesson> lessonsForPath(LearningPath path) => switch (path) {
               ['ban', 'ben', 'bang', 'deng', 'er'],
               finalFocus: true),
         ],
+      LearningPath.tones => [
+          for (var index = 0; index < toneDrills.length; index++)
+            LearningLesson(
+                LearningPath.tones, index + 1, toneDrills[index].examples,
+                tones: toneDrills[index].tones),
+        ],
     };
 
 /// Every zhuyin symbol that the lesson's example syllables contain.
@@ -89,6 +99,9 @@ List<QuizPrompt> starterPromptsForLesson(
   AudioAssetManifest manifest,
 ) {
   if (lesson.path == LearningPath.beginner) return _beginnerPrompts(lesson);
+  if (lesson.path == LearningPath.tones) {
+    return tonePromptsForDrill(lesson.number - 1);
+  }
 
   final type = lesson.path == LearningPath.sounds
       ? QuizType.listening

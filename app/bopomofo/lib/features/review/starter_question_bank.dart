@@ -3,6 +3,7 @@ import 'package:learning_engine/learning_engine.dart';
 import 'package:phonology/phonology.dart' as phonology;
 
 import 'audio_asset_manifest.dart';
+import 'tone_question_bank.dart';
 
 // Pinyin keys are checked through phonology.toZhuyin before use. This is a
 // curated subset of the mappings in packages/phonology, not a new mapping.
@@ -156,5 +157,8 @@ List<QuizPrompt> buildStarterQuestionBank(AudioAssetManifest manifest) {
       audioAssetId: entry.id,
     ));
   }
+  // Tone questions come last: a mixed review reaches them once the tone
+  // course has made them due.
+  result.addAll(buildToneQuestionBank());
   return List.unmodifiable(result);
 }

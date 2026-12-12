@@ -101,12 +101,23 @@ class _LessonPageState extends State<LessonPage> {
           labels.lessonPathBeginner,
           labels.lessonPracticeBeginner
         ),
+      LearningPath.tones => (
+          labels.lessonPathTones,
+          labels.lessonPracticeTones
+        ),
     };
-    final description = switch (lesson.number) {
-      2 => labels.lessonPracticeFinalsDescription,
-      3 => labels.lessonPracticeNewInitialsDescription,
-      _ => intro,
-    };
+    final description = widget.path == LearningPath.tones
+        ? switch (lesson.number) {
+            2 => labels.lessonTonePlacementDescription,
+            3 => labels.lessonToneNeutralDescription,
+            4 => labels.lessonToneSingleSymbolDescription,
+            _ => intro,
+          }
+        : switch (lesson.number) {
+            2 => labels.lessonPracticeFinalsDescription,
+            3 => labels.lessonPracticeNewInitialsDescription,
+            _ => intro,
+          };
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
@@ -173,6 +184,18 @@ class _LessonPageState extends State<LessonPage> {
                   for (final example in lesson.examples)
                     _beginnerExample(
                         phonology.toZhuyin(example), lesson.number == 2),
+                ],
+              ),
+            ),
+          LearningPath.tones => Card(
+              child: Column(
+                children: [
+                  for (final pinyin in lesson.examples)
+                    for (final tone in lesson.tones)
+                      ListTile(
+                          title: Text(
+                              '${phonology.toPinyinWithTone(pinyin, tone)} → '
+                              '${phonology.toZhuyinWithTone(pinyin, tone)}')),
                 ],
               ),
             ),
