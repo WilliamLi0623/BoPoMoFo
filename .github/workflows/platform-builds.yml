@@ -80,15 +80,22 @@ jobs:
           - os: [self-hosted, bopomofo-linux]
             target: android
             command: flutter build apk --debug $DART_DEFINES_ARG
-          # windows-latest hosted jobs are blocked by the account's Actions
-          # spending limit; the self-hosted Windows runner keeps them green.
-          - os: [self-hosted, bopomofo-windows]
+          # Hosted: standard runners are free now that the repository is
+          # public, and the build no longer waits for the self-hosted Windows
+          # laptop to be online.
+          - os: windows-latest
             target: windows
             command: flutter build windows --debug
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      # Hosted Windows image 20261207 ships Git Bash without unzip, which
+      # flutter-action needs to unpack the SDK on a cache miss.
+      - name: Install unzip when the image has none
+        if: runner.os == 'Windows'
+        shell: bash
+        run: command -v unzip || choco install unzip --no-progress -y
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -163,3 +170,45 @@ jobs:
       - name: Build ${{ matrix.target }}
         working-directory: app/bopomofo
         run: ${{ matrix.command }}
+
+  # The offline and multi-device scenarios that the quality job runs on Linux,
+  # repeated on the other desktop targets. The repository is public, so
+  # standard hosted runners are free; running here also keeps the test app's
+  # window off the self-hosted machines.
+  desktop-integration:
+    needs: quality
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            device: macos
+          - os: windows-latest
+            device: windows
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      # Hosted Windows image 20261207 ships Git Bash without unzip, which
+      # flutter-action needs to unpack the SDK on a cache miss.
+      - name: Install unzip when the image has none
+        if: runner.os == 'Windows'
+        shell: bash
+        run: command -v unzip || choco install unzip --no-progress -y
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Resolve workspace
+        run: dart pub get
+      - name: Resolve app
+        working-directory: app/bopomofo
+        run: flutter pub get
+      - name: Offline integration test
+        working-directory: app/bopomofo
+        timeout-minutes: 15
+        run: flutter test integration_test/offline_learning_test.dart -d ${{ matrix.device }}
+      - name: Multi-device integration test
+        working-directory: app/bopomofo
+        timeout-minutes: 10
+        run: flutter test integration_test/multi_device_merge_test.dart -d ${{ matrix.device }}

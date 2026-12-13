@@ -14,10 +14,9 @@
    registration the app stays in guest mode and progress is kept on the
    device.
 
-Windows builds run on the self-hosted `bopomofo-windows` runner. The
-`windows-latest` hosted jobs are blocked by the account's GitHub Actions
-spending limit until billing is fixed; the self-hosted runner keeps the
-pipeline green in the meantime.
+CI builds and tests Windows on the hosted `windows-latest` runner. Release
+packages are still built by `desktop-release.yml` on the self-hosted
+`bopomofo-windows` runner, which must be online when that workflow is run.
 
 ## Linux
 

@@ -59,6 +59,8 @@ Linux CI 在 Xvfb 中运行同一集成测试：
 xvfb-run -a flutter test integration_test/offline_learning_test.dart -d linux
 ```
 
+CI 还会在 macOS 和 Windows 托管运行器上运行同一集成测试（`-d macos`、`-d windows`）。
+
 在仓库根目录运行工作区验证脚本：
 
 ```text
