@@ -80,15 +80,22 @@ jobs:
           - os: [self-hosted, bopomofo-linux]
             target: android
             command: flutter build apk --debug $DART_DEFINES_ARG
-          # windows-latest hosted jobs are blocked by the account's Actions
-          # spending limit; the self-hosted Windows runner keeps them green.
-          - os: [self-hosted, bopomofo-windows]
+          # Hosted: standard runners are free now that the repository is
+          # public, and the build no longer waits for the self-hosted Windows
+          # laptop to be online.
+          - os: windows-latest
             target: windows
             command: flutter build windows --debug
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      # Hosted Windows image 20261207 ships Git Bash without unzip, which
+      # flutter-action needs to unpack the SDK on a cache miss.
+      - name: Install unzip when the image has none
+        if: runner.os == 'Windows'
+        shell: bash
+        run: command -v unzip || choco install unzip --no-progress -y
       - uses: subosito/flutter-action@v2
         with:
           channel: stable

@@ -74,6 +74,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
           _PathButton(key: const ValueKey('path-pinyin'), label: labels.pathPinyin, onPressed: () => widget.onPathSelected(LearningPath.pinyin)),
           _PathButton(key: const ValueKey('path-sounds'), label: labels.pathSounds, onPressed: () => widget.onPathSelected(LearningPath.sounds)),
           _PathButton(key: const ValueKey('path-beginner'), label: labels.pathBeginner, onPressed: () => widget.onPathSelected(LearningPath.beginner)),
+          _PathButton(key: const ValueKey('path-tones'), label: labels.pathTones, onPressed: () => widget.onPathSelected(LearningPath.tones)),
           OutlinedButton(onPressed: _authBusy ? null : _signInWithGoogle, child: Text(_authBusy ? labels.signingIn : labels.googleSignIn)),
           if (authMessage != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(authMessage, key: const ValueKey('auth-status'))),
           const SizedBox(height: 20),

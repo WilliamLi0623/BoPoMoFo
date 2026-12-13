@@ -168,5 +168,17 @@
   "quizPlayingAudio": "Playing question audio",
   "quizAudioPlaybackFailed": "Audio could not be played. Try again.",
   "quizTypeSymbolWithKey": "Type {symbol} using key {key}",
-  "@quizTypeSymbolWithKey": {"placeholders":{"symbol":{"type":"String"},"key":{"type":"String"}}}
+  "@quizTypeSymbolWithKey": {"placeholders":{"symbol":{"type":"String"},"key":{"type":"String"}}},
+  "pathTones": "Learn the tone marks",
+  "lessonPathTones": "Zhuyin writes the tone after the syllable: no mark for the first tone, then ˊ, ˇ and ˋ. On the keyboard the space bar enters the first tone, and 6, 3 and 4 enter the others.",
+  "lessonPracticeTones": "Practise tone marks",
+  "lessonTonePlacementDescription": "Pinyin puts the mark on a vowel inside the syllable. Zhuyin always puts it after the whole syllable.",
+  "lessonToneNeutralDescription": "The neutral tone is the opposite case: Pinyin leaves it unmarked, while Zhuyin writes a dot (˙) before the syllable and types it with 7.",
+  "lessonToneSingleSymbolDescription": "A syllable written with a single Zhuyin symbol still carries its tone mark right after that symbol.",
+  "quizPromptToneZhuyin": "Which Bopomofo spelling matches {pinyin}?",
+  "@quizPromptToneZhuyin": {"placeholders": {"pinyin": {"type": "String"}}},
+  "quizPromptTonePinyin": "Which Pinyin spelling matches {zhuyin}?",
+  "@quizPromptTonePinyin": {"placeholders": {"zhuyin": {"type": "String"}}},
+  "quizPromptToneKey": "Which key types the tone mark {mark}?",
+  "@quizPromptToneKey": {"placeholders": {"mark": {"type": "String"}}}
 }

@@ -113,6 +113,11 @@ class _QuestionViewState extends State<QuestionView> {
         labels.quizPromptComposition(arguments['pinyin'] ?? ''),
       'quiz.listening' => labels.quizPromptListening,
       'quiz.keyboard' => labels.quizPromptKeyboard(arguments['pinyin'] ?? ''),
+      'quiz.toneZhuyin' =>
+        labels.quizPromptToneZhuyin(arguments['pinyin'] ?? ''),
+      'quiz.tonePinyin' =>
+        labels.quizPromptTonePinyin(arguments['zhuyin'] ?? ''),
+      'quiz.toneKey' => labels.quizPromptToneKey(arguments['mark'] ?? ''),
       _ => labels.quizPromptUnavailable,
     };
   }
