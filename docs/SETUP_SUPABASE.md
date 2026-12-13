@@ -84,6 +84,46 @@ The authenticated app calls `public.delete_own_account()`. It has no user-id arg
 
 The independent deletion instructions are in [`/account/delete`](../web/account-delete/). Review the support contact and deployment details before publishing the page.
 
+## Keeping a Free-plan project active
+
+Supabase pauses Free-plan projects that show low database activity over a
+7-day period. Its documentation says a few user requests to the database
+each day is usually enough to stay active, and that this is not a guarantee;
+only a paid plan is never paused for inactivity.
+
+`.github/workflows/supabase-keep-alive.yml` sends one such request four
+times a day (01:17, 07:17, 13:17, and 19:17 UTC) from a GitHub-hosted runner.
+`tool/supabase_keep_alive.sh` calls `public.keep_alive()` through the REST
+API with the publishable key. The function comes from
+`supabase/migrations/0005_keep_alive.sql`, reads no table, and returns only
+the server time; anonymous callers still cannot read or write any table.
+
+To turn it on:
+
+1. If the project is already paused, resume it in the Supabase dashboard.
+   The workflow cannot resume a paused project.
+2. Apply the migration with `supabase db push`.
+3. Make sure the `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` repository
+   secrets are set. They are the same values the builds use.
+4. Merge the workflow to the default branch. GitHub starts scheduled runs
+   only from there. **Run workflow** on the Actions page sends a request at
+   once and shows whether the setup works.
+
+Things to know:
+
+- A failed run means the request did not reach the database. The log says
+  whether the function is missing, the key was refused, or the project did
+  not answer. GitHub sends the failure notice to whoever last changed the
+  schedule in the workflow file.
+- GitHub can delay or drop scheduled runs under load, which is why there are
+  four a day and not one.
+- In a public repository GitHub disables scheduled workflows after 60 days
+  without repository activity. Re-enable the workflow on the Actions page if
+  that happens.
+
+`bash tool/test/supabase_keep_alive_test.sh` tests the script against a local
+stand-in for the REST API; pull requests that touch the script run it too.
+
 ## Verification status
 
-Run `supabase db reset` and `supabase test db` locally or in a configured CI job. The repository SQL test covers A/B isolation for all seven user-owned tables and cross-user write attempts. A static inspection is not a substitute for executing these tests against the Supabase Postgres/auth schema. No production credentials are checked in.
+Run `supabase db reset` and `supabase test db` locally or in a configured CI job. The repository SQL test covers A/B isolation for all seven user-owned tables and cross-user write attempts. It also checks that an anonymous caller can run `keep_alive()` and still cannot read a table. A static inspection is not a substitute for executing these tests against the Supabase Postgres/auth schema. No production credentials are checked in.

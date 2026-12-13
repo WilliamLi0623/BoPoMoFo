@@ -1,0 +1,47 @@
+name: Supabase keep-alive
+
+# Free-plan Supabase projects are paused after a week of low database
+# activity. This sends one small database request four times a day so the
+# project keeps receiving real requests. See docs/SETUP_SUPABASE.md.
+#
+# Scheduled runs start only from the default branch, and GitHub disables
+# schedules in a public repository after 60 days without repository activity.
+on:
+  schedule:
+    # Away from the start of the hour, when scheduled runs are most delayed.
+    - cron: '17 1,7,13,19 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/supabase-keep-alive.yml
+      - tool/supabase_keep_alive.sh
+      - tool/test/**
+
+permissions:
+  contents: read
+
+jobs:
+  # Hosted runners: the request must not depend on the homelab machines being
+  # on, and standard hosted runners are free for this public repository.
+  keep-alive:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send a database request
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: bash tool/supabase_keep_alive.sh
+
+  # Pull requests get no secrets here; they only test the script against a
+  # local stand-in for the REST API.
+  script-test:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the keep-alive script
+        run: bash tool/test/supabase_keep_alive_test.sh

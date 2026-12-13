@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(27);
+select plan(29);
 
 insert into auth.users (id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
 values
@@ -89,6 +89,11 @@ select set_config('request.jwt.claim.sub', '22222222-2222-4222-8222-222222222222
 select set_config('request.jwt.claim.role', 'authenticated', true);
 select set_config('request.jwt.claims', '{"sub":"22222222-2222-4222-8222-222222222222","role":"authenticated"}', true);
 select is((select count(*)::int from public.learning_events), 1, 'B independently sees only B events');
+
+reset role;
+set local role anon;
+select lives_ok('select public.keep_alive()', 'anon can call keep_alive');
+select throws_ok('select count(*) from public.profiles', '42501', null, 'anon still cannot read tables');
 
 select * from finish();
 rollback;
