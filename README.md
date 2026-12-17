@@ -66,3 +66,7 @@ powershell -ExecutionPolicy Bypass -File tool/verify_workspace.ps1
 ```
 
 本机基线测试不依赖在线 Supabase 或 OAuth 服务；连接在线服务以及真实账号删除需要相应的外部设置。
+
+## 许可证
+
+仓库源代码基于 [Apache License 2.0](LICENSE) 授权；pp/bopomofo/assets/audio/ 中的离线发音音频来自数位发展部 CNS11643 全字库开放资料，遵循[政府资料开放授权条款第 1 版](https://data.gov.tw/license)（详见 [NOTICE](NOTICE) 与 [pp/bopomofo/assets/audio/NOTICE.md](app/bopomofo/assets/audio/NOTICE.md)）。

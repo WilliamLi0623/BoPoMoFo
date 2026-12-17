@@ -1,0 +1,14 @@
+Bopomofo
+Copyright 2026 Xuanming (William) Li
+
+This product includes software developed by Xuanming (William) Li
+(https://github.com/WilliamLi0623/BoPoMoFo).
+
+Third-Party Open Data Attribution
+---------------------------------
+The bundled offline pronunciation audio clips under app/bopomofo/assets/audio/
+originate from the Ministry of Digital Affairs (Taiwan), CNS11643 Full
+Character Library pronunciation audio (Voice.zip, version 20250113), and are
+made available under the Open Government Data License, Version 1.0
+(https://data.gov.tw/license). See app/bopomofo/assets/audio/NOTICE.md for
+exact file mappings and attribution terms.
