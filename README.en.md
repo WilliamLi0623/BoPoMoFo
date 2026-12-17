@@ -69,4 +69,4 @@ The local baseline tests do not require live Supabase or OAuth services. Connect
 
 ## License
 
-The repository source code is licensed under the [Apache License 2.0](LICENSE). Bundled offline pronunciation audio clips in pp/bopomofo/assets/audio/ come from the Ministry of Digital Affairs' CNS11643 Full Character Library under the [Open Government Data License, Version 1.0](https://data.gov.tw/license); see [NOTICE](NOTICE) and [pp/bopomofo/assets/audio/NOTICE.md](app/bopomofo/assets/audio/NOTICE.md) for attribution details.
+The repository source code is licensed under the [Apache License 2.0](LICENSE). Bundled offline pronunciation audio clips in `app/bopomofo/assets/audio/` come from the Ministry of Digital Affairs' CNS11643 Full Character Library under the [Open Government Data License, Version 1.0](https://data.gov.tw/license); see [`NOTICE`](NOTICE) and [`app/bopomofo/assets/audio/NOTICE.md`](app/bopomofo/assets/audio/NOTICE.md) for attribution details.

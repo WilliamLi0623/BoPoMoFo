@@ -69,4 +69,4 @@ powershell -ExecutionPolicy Bypass -File tool/verify_workspace.ps1
 
 ## 授權條款
 
-儲存庫原始碼採用 [Apache License 2.0](LICENSE) 授權；pp/bopomofo/assets/audio/ 中的離線發音音檔取自數位發展部 CNS11643 全字庫開放資料，依[政府資料開放授權條款第 1 版](https://data.gov.tw/license)提供（詳見 [NOTICE](NOTICE) 與 [pp/bopomofo/assets/audio/NOTICE.md](app/bopomofo/assets/audio/NOTICE.md)）。
+儲存庫原始碼採用 [Apache License 2.0](LICENSE) 授權；`app/bopomofo/assets/audio/` 中的離線發音音檔取自數位發展部 CNS11643 全字庫開放資料，依[政府資料開放授權條款第 1 版](https://data.gov.tw/license)提供（詳見 [`NOTICE`](NOTICE) 與 [`app/bopomofo/assets/audio/NOTICE.md`](app/bopomofo/assets/audio/NOTICE.md)）。
