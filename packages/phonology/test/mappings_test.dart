@@ -76,4 +76,64 @@ void main() {
   test('unknown pinyin is a typed conversion error', () {
     expect(() => toZhuyin('not-a-syllable'), throwsA(isA<UnknownPinyinError>()));
   });
+
+  test('toZhuyin trims, lowercases, and strips one tone digit', () {
+    expect(toZhuyin(' MA1 '), 'ㄇㄚ');
+    expect(toZhuyin('zhong4'), 'ㄓㄨㄥ');
+    expect(toZhuyin('SHI5'), 'ㄕ');
+    expect(toZhuyin('\tjü3\n'), 'ㄐㄩ');
+  });
+
+  test('toZhuyin accepts palatal ü and v spelling variants', () {
+    expect(toZhuyin('jü'), 'ㄐㄩ');
+    expect(toZhuyin('jv'), 'ㄐㄩ');
+    expect(toZhuyin('qv'), 'ㄑㄩ');
+    expect(toZhuyin('xü'), 'ㄒㄩ');
+    expect(toZhuyin('xv'), 'ㄒㄩ');
+    expect(toZhuyin('yv2'), 'ㄩ');
+    expect(toZhuyin('YÜ3'), 'ㄩ');
+    // 'yue' has no mapping entry, so verify the helper rewrite directly.
+    expect(normalizePinyin('yüe'), 'yue');
+    expect(normalizePinyin('yve'), 'yue');
+  });
+
+  test('toZhuyin rejects digits that are not tone marks 1-5', () {
+    for (final input in ['ma0', 'ma6', 'ma12', '', '   ']) {
+      expect(() => toZhuyin(input), throwsA(isA<UnknownPinyinError>()),
+          reason: 'input: $input');
+    }
+  });
+
+  test('toZhuyin reports the original input in UnknownPinyinError', () {
+    try {
+      toZhuyin('ma12');
+      fail('expected UnknownPinyinError');
+    } on UnknownPinyinError catch (error) {
+      expect(error.message, contains('ma12'));
+    }
+  });
+
+  test('trapFor matches normalized pinyin variants', () {
+    expect(trapFor(' shi ').expected, 'ㄕ');
+    expect(trapFor('ZHI2').expected, 'ㄓ');
+    expect(trapFor('jü3').expected, 'ㄐㄩ');
+    expect(trapFor('xv').expected, 'ㄒㄩ');
+  });
+
+  test('trapFor explains that you begins with ㄧ', () {
+    expect(trapFor('you').explanation, 'you begins with ㄧ');
+    expect(trapFor('you4').explanation, 'you begins with ㄧ');
+  });
+
+  test('isTrapPinyin recognizes trap variants and rejects non-traps', () {
+    expect(isTrapPinyin('shi'), isTrue);
+    expect(isTrapPinyin(' ZHI2 '), isTrue);
+    expect(isTrapPinyin('jü'), isTrue);
+    expect(isTrapPinyin('you4'), isTrue);
+
+    expect(isTrapPinyin('ma'), isFalse);
+    expect(isTrapPinyin('ba1'), isFalse);
+    expect(isTrapPinyin('not-a-syllable'), isFalse);
+    expect(isTrapPinyin(''), isFalse);
+  });
 }

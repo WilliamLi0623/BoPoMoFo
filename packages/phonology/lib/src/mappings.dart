@@ -22,9 +22,35 @@ const _mapping = <String, String>{
   'er': 'ㄦ', 'ye': 'ㄧㄝ',
 };
 
+const _palatalOnsets = {'j', 'q', 'x', 'y'};
+const _toneDigits = {'1', '2', '3', '4', '5'};
+
+/// Returns the canonical lookup key for [pinyin].
+///
+/// Trims surrounding whitespace and lowercases the input, rewrites the
+/// palatal `ü`/`v` spelling variants that follow `j`, `q`, `x`, or `y`
+/// (`jü`/`jv`, `qü`/`qv`, `xü`/`xv`, `yü`/`yv`, `yüe`/`yve`, ...) into their
+/// plain `u` spellings, and strips at most one optional trailing tone digit
+/// `1`-`5`. Inputs whose last character is not a tone digit in `1`-`5`
+/// (including `0`, `6`-`9`, or several trailing digits) are left untouched so
+/// that lookups fail loudly instead of silently matching.
+String normalizePinyin(String pinyin) {
+  var value = pinyin.trim().toLowerCase();
+  if (value.length >= 2) {
+    final onset = value[0];
+    final medial = value[1];
+    if (_palatalOnsets.contains(onset) && (medial == 'ü' || medial == 'v')) {
+      value = value.replaceRange(1, 2, 'u');
+    }
+  }
+  if (value.length >= 2 && _toneDigits.contains(value[value.length - 1])) {
+    value = value.substring(0, value.length - 1);
+  }
+  return value;
+}
+
 String toZhuyin(String pinyin) {
-  final key = pinyin.trim().toLowerCase();
-  final result = _mapping[key];
+  final result = _mapping[normalizePinyin(pinyin)];
   if (result == null) throw UnknownPinyinError(pinyin);
   return result;
 }
