@@ -44,4 +44,45 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  test('LearningEvent rejects a whitespace-only event id', () {
+    expect(
+      () => LearningEvent(
+        eventId: '   ',
+        userId: 'user-1',
+        deviceId: 'device-1',
+        itemId: 'item-1',
+        skill: Skill.recognition,
+        occurredAt: DateTime.utc(2026),
+        correct: false,
+        latencyMs: 0,
+        hintCount: 0,
+        retryCount: 0,
+      ),
+      throwsArgumentError,
+    );
+  });
+
+  test('LearningEvent null response round-trips as null', () {
+    final event = LearningEvent(
+      eventId: 'event-2',
+      userId: 'user-1',
+      deviceId: 'device-1',
+      itemId: 'item-1',
+      skill: Skill.recognition,
+      occurredAt: DateTime.utc(2026, 9, 22, 8, 30, 12),
+      correct: false,
+      latencyMs: 0,
+      hintCount: 0,
+      retryCount: 0,
+    );
+
+    expect(event.response, isNull);
+    expect(event.toMap()['response'], isNull);
+
+    final restored = LearningEvent.fromMap(event.toMap());
+
+    expect(restored.response, isNull);
+    expect(restored.toMap(), event.toMap());
+  });
 }
