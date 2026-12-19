@@ -155,4 +155,51 @@ void main() {
     );
     expect(queue, isEmpty);
   });
+
+  test('minimumExposure below 1 is rejected', () {
+    expect(
+        () => InMemoryConfusionEngine(minimumExposure: 0), throwsArgumentError);
+    expect(() => InMemoryConfusionEngine(minimumExposure: -1),
+        throwsArgumentError);
+  });
+
+  test('self-loop attempts count exposure but never confusion errors', () {
+    final engine = InMemoryConfusionEngine(minimumExposure: 1);
+    for (var index = 0; index < 3; index++) {
+      engine.record(const ConfusionAttempt(expected: 'ㄓ', response: ' ㄓ '));
+    }
+
+    final edge =
+        engine.record(const ConfusionAttempt(expected: 'ㄓ', response: 'ㄓ'));
+    expect(edge.exposureCount, 4);
+    expect(edge.errorCount, 0);
+    expect(edge.errorRate, 0);
+    expect(engine.targets().where((target) => target.key == 'ㄓ->ㄓ'), isEmpty);
+  });
+
+  test('blank symbols are rejected', () {
+    final engine = InMemoryConfusionEngine();
+    final attempts = [
+      const ConfusionAttempt(expected: '  ', response: 'ㄔ'),
+      const ConfusionAttempt(expected: 'ㄓ', response: ''),
+      const ConfusionAttempt(expected: '', response: '\t'),
+    ];
+    for (final attempt in attempts) {
+      expect(() => engine.record(attempt), throwsArgumentError);
+    }
+    expect(() => engine.exposeCorrect(' ', 'ㄔ'), throwsArgumentError);
+    expect(() => engine.exposeCorrect('ㄓ', ''), throwsArgumentError);
+  });
+
+  test('record trims whitespace when merging edges', () {
+    final engine = InMemoryConfusionEngine(minimumExposure: 1);
+    engine.record(const ConfusionAttempt(expected: ' ㄓ ', response: 'ㄔ'));
+    final edge =
+        engine.record(const ConfusionAttempt(expected: 'ㄓ', response: ' ㄔ '));
+
+    expect(edge.key, 'ㄓ->ㄔ');
+    expect(edge.exposureCount, 2);
+    expect(edge.errorCount, 2);
+    expect(engine.targets().map((target) => target.key), ['ㄓ->ㄔ']);
+  });
 }
