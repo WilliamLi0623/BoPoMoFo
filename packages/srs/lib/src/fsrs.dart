@@ -32,6 +32,31 @@ class FsrsReviewState extends ReviewState {
 double _clamp(double value, double min, double max) =>
     value.clamp(min, max).toDouble();
 
+/// How much of the stability gain the review has earned, in [0, 1].
+///
+/// Reviews done at (or before) the last review earn nothing; reviews done
+/// exactly on schedule earn full credit; later reviews are capped at 1.0 so
+/// very late reviews cannot over-reward the item.
+double _spacingCredit(ReviewState state, DateTime now) {
+  final lastReviewAt = state.lastReviewAt;
+  if (lastReviewAt == null) {
+    return 1.0;
+  }
+  final elapsed = now.difference(lastReviewAt).inMicroseconds;
+  if (elapsed <= 0) {
+    return 0.0;
+  }
+  final scheduled = state.dueAt.difference(lastReviewAt).inMicroseconds;
+  if (scheduled <= 0) {
+    return 1.0;
+  }
+  final credit = elapsed / scheduled;
+  if (credit.isNaN || credit.isInfinite) {
+    return 0.0;
+  }
+  return credit.clamp(0.0, 1.0).toDouble();
+}
+
 FsrsReviewState transition(
   ReviewState state,
   ReviewRating rating,
@@ -40,15 +65,16 @@ FsrsReviewState transition(
   final version = state is FsrsReviewState
       ? state.algorithmVersion
       : algorithmVersion;
-  final multiplier = switch (rating) {
-    ReviewRating.again => 0.35,
-    ReviewRating.hard => 0.85,
+  final credit = _spacingCredit(state, now);
+  final gain = switch (rating) {
+    ReviewRating.again => 0.0,
+    ReviewRating.hard => 0.2,
     ReviewRating.good => 1.0,
-    ReviewRating.easy => 1.35,
+    ReviewRating.easy => 1.5,
   };
   final stability = rating == ReviewRating.again
       ? 0.1
-      : _clamp(state.stability * multiplier + (rating == ReviewRating.easy ? 0.5 : 0.2), 0.1, 3650);
+      : _clamp(state.stability * (1 + gain * credit), 0.1, 3650);
   final difficulty = _clamp(
     state.difficulty + switch (rating) {
       ReviewRating.again => 0.3,
